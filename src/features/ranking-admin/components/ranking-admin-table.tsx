@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { getAssetPath } from "@/lib/get-asset-path";
+import { filterParticipants } from "@/lib/filter-participants";
+import { ParticipantSearch } from "@/shared/components/participant-search/participant-search";
 import { Button } from "@/shared/components/ui";
 import type { RankingAdminEntry } from "../data/ranking-admin-entries";
 import { addPoints } from "../services/ranking-admin-points-service";
@@ -27,6 +29,8 @@ export function RankingAdminTable() {
   const [hasLoaded, setHasLoaded] = useState(false);
   const [pendingUserId, setPendingUserId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [search, setSearch] = useState("");
+  const filteredEntries = filterParticipants(rankingEntries, search);
 
   useEffect(() => {
     return subscribeToRankingAdminEntries(
@@ -133,6 +137,8 @@ export function RankingAdminTable() {
         </p>
       )}
 
+      <ParticipantSearch value={search} onChange={setSearch} resultCount={filteredEntries.length} />
+
       <div className={styles.tableWrap}>
         <table className={styles.table}>
           <thead>
@@ -146,7 +152,10 @@ export function RankingAdminTable() {
             </tr>
           </thead>
           <tbody>
-            {rankingEntries.map((entry) => (
+            {filteredEntries.length === 0 && (
+              <tr><td colSpan={5}>No se encontraron participantes con ese nombre.</td></tr>
+            )}
+            {filteredEntries.map((entry) => (
               <tr key={entry.userId}>
                 <td>
                   {podiumImages[entry.position] ? (
@@ -165,7 +174,7 @@ export function RankingAdminTable() {
                 </td>
                 <td>{entry.participant}</td>
                 {/* <td>{entry.guild}</td> */}
-                <td className="text-[24px]">{entry.score}</td>
+                <td className={styles.score}>{entry.score}</td>
                 <td>
                   <Button onClick={() => handleAddPoints(entry, 3)} variant="secondary" size="small">+3</Button>
                   <Button onClick={() => handleAddPoints(entry, 2)} variant="secondary" size="small">+2</Button>

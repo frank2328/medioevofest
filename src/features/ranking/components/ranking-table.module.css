@@ -1,7 +1,8 @@
-.section {
+﻿.section {
   padding: 40px clamp(20px, 6vw, 88px) 76px;
-  background: #171411;
-  border-top: 1px solid var(--panel-border);
+  background: var(--color-bg);
+  font-family: var(--font-copy);
+  border-top: 0;
 }
 
 .header {
@@ -18,7 +19,7 @@
 
 .header h2 {
   margin: 0;
-  font-size: clamp(2rem, 5vw, 4rem);
+  font-size: clamp(2rem, 5vw, 3.4375rem);
   line-height: 1;
 }
 
@@ -26,9 +27,10 @@
   overflow-x: auto;
   overflow-y: auto;
   max-height: 760px;
-  border: 1px solid var(--panel-border);
+  border: 3px solid transparent;
   border-radius: 8px;
-  background: var(--panel);
+  background: linear-gradient(var(--panel), var(--panel)) padding-box,
+    var(--house-border-gradient) border-box;
 }
 
 .table {
@@ -74,7 +76,7 @@
   padding-bottom: 8px;
   background: rgba(240, 179, 77, 0.14);
   color: var(--accent-strong);
-  font-weight: 800;
+  font-weight: 900;
   line-height: 1;
   text-align: center;
 }
@@ -89,7 +91,7 @@
 .score {
   color: var(--accent-strong);
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 900;
 }
 
 .addPointsButton {
@@ -101,7 +103,7 @@
   color: var(--accent-strong);
   font: inherit;
   font-size: 0.82rem;
-  font-weight: 800;
+  font-weight: 900;
   cursor: pointer;
 }
 

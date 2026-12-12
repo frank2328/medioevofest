@@ -1,4 +1,4 @@
-.button {
+﻿.button {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
@@ -9,7 +9,7 @@
   padding: var(--space-2) var(--space-5);
   font-family: var(--font-sans);
   font-size: var(--text-sm);
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: 0.035em;
   cursor: pointer;
   transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
@@ -38,7 +38,7 @@
 .panelRaised { border-color: var(--color-border-strong); box-shadow: var(--shadow-raised); }
 
 .sectionHeading { max-width: 48rem; }
-.kicker { margin: 0 0 var(--space-3); color: var(--color-gold-bright); font-family: var(--font-sans); font-size: var(--text-xs); font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+.kicker { margin: 0 0 var(--space-3); color: var(--color-gold-bright); font-family: var(--font-sans); font-size: var(--text-xs); font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; }
 .headingTitle { margin: 0; color: var(--color-text); font-size: var(--text-2xl); line-height: 1.05; }
 .headingDescription { max-width: 42rem; margin: var(--space-4) 0 0; color: var(--color-text-muted); }
 .divider { display: flex; width: min(16rem, 60%); align-items: center; gap: var(--space-2); margin-top: var(--space-5); color: var(--color-gold); }

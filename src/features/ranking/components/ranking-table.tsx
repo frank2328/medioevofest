@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { getAssetPath } from "@/lib/get-asset-path";
+import { filterParticipants } from "@/lib/filter-participants";
+import { ParticipantSearch } from "@/shared/components/participant-search/participant-search";
 import type { RankingEntry } from "../data/ranking-entries";
 import { addPoints } from "../services/points-service";
 import { subscribeToRankingEntries } from "../services/ranking-service";
@@ -26,6 +28,8 @@ export function RankingTable() {
   const [hasLoaded, setHasLoaded] = useState(false);
   const [pendingUserId, setPendingUserId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [search, setSearch] = useState("");
+  const filteredEntries = filterParticipants(rankingEntries, search);
 
   useEffect(() => {
     return subscribeToRankingEntries(
@@ -132,6 +136,8 @@ export function RankingTable() {
         </p>
       )}
 
+      <ParticipantSearch value={search} onChange={setSearch} resultCount={filteredEntries.length} />
+
       <div className={styles.tableWrap}>
         <table className={styles.table}>
           <thead>
@@ -143,7 +149,10 @@ export function RankingTable() {
             </tr>
           </thead>
           <tbody>
-            {rankingEntries.map((entry) => (
+            {filteredEntries.length === 0 && (
+              <tr><td colSpan={3}>No se encontraron participantes con ese nombre.</td></tr>
+            )}
+            {filteredEntries.map((entry) => (
               <tr key={entry.userId}>
                 <td>
                   {podiumImages[entry.position] ? (

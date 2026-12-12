@@ -4,28 +4,47 @@
   color-scheme: dark;
 
   /* Color primitives */
-  --color-void: #100d0a;
-  --color-wood: #1b1510;
-  --color-leather: #2a1d15;
-  --color-parchment: #ead8b7;
-  --color-ivory: #fff4df;
-  --color-gold: #d8a84e;
-  --color-gold-bright: #f0c66a;
-  --color-crimson: #9f2f2a;
-  --color-crimson-bright: #c54538;
+  --color-void: #180b11;
+  --color-wood: #291019;
+  --color-leather: #3b1824;
+  --color-parchment: #ead5c4;
+  --color-ivory: #fff8f2;
+  --color-gold: #c99a52;
+  --color-gold-bright: #efc47b;
+  --color-crimson: #a52e40;
+  --color-crimson-bright: #c34250;
   --color-moss: #536442;
   --color-steel: #80909a;
   --color-success: #73b883;
   --color-danger: #e07870;
+  --house-kraken: #344a8a;
+  --house-lobo: #886f32;
+  --house-leon: #ccb030;
+  --house-bosque: #4a592e;
+  --house-border-linear-gradient: linear-gradient(
+    to right,
+    var(--house-kraken) 0%,
+    var(--house-lobo) 33.333%,
+    var(--house-bosque) 66.667%,
+    var(--house-leon) 100%
+  );
+  --house-border-gradient: conic-gradient(
+    from -45deg,
+    var(--house-kraken) 0deg,
+    var(--house-lobo) 90deg,
+    var(--house-bosque) 180deg,
+    var(--house-leon) 270deg,
+    var(--house-kraken) 360deg
+  );
 
   /* Semantic colors */
   --color-bg: var(--color-void);
   --color-surface: var(--color-wood);
   --color-surface-raised: var(--color-leather);
   --color-text: var(--color-ivory);
-  --color-text-muted: #cbbda7;
-  --color-border: #49392a;
-  --color-border-strong: #725733;
+  --color-text-muted: #cdb7bb;
+  --color-border: #56303b;
+  --color-border-strong: #8c6545;
   --color-accent: var(--color-gold);
   --color-accent-hover: var(--color-gold-bright);
   --color-action: var(--color-crimson);
@@ -33,9 +52,9 @@
   --color-focus: var(--color-gold-bright);
 
   /* Typography */
-  --font-sans: ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-display), Georgia, serif;
-  --font-copy: var(--font-body), Georgia, serif;
+  --font-sans: var(--font-cinzel-decorative), Georgia, serif;
+  --font-heading: var(--font-cinzel-decorative), Georgia, serif;
+  --font-copy: var(--font-cinzel-decorative), Georgia, serif;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
@@ -85,8 +104,8 @@ body {
   min-height: 100vh;
   margin: 0;
   background:
-    linear-gradient(120deg, rgba(207, 63, 47, 0.18), transparent 38%),
-    linear-gradient(315deg, rgba(240, 179, 77, 0.12), transparent 34%),
+    linear-gradient(120deg, rgb(165 46 64 / 0.18), transparent 38%),
+    linear-gradient(315deg, rgb(201 154 82 / 0.1), transparent 34%),
     var(--background);
   color: var(--foreground);
   font-family: var(--font-copy);

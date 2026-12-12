@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
-import { Cinzel, Cormorant_Garamond } from "next/font/google";
+import { Cinzel_Decorative } from "next/font/google";
 import { FirebaseAnalytics } from "./firebase-analytics";
 import "./globals.css";
 
-const displayFont = Cinzel({
+const siteFont = Cinzel_Decorative({
   subsets: ["latin"],
-  variable: "--font-display",
-});
-
-const bodyFont = Cormorant_Garamond({
-  subsets: ["latin"],
-  variable: "--font-body",
-  weight: ["400", "500", "600", "700"],
+  variable: "--font-cinzel-decorative",
+  weight: ["400", "700", "900"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -28,7 +24,7 @@ type RootLayoutProps = Readonly<{
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="es" className={`${displayFont.variable} ${bodyFont.variable}`}>
+    <html lang="es" className={siteFont.variable}>
       <body>
         {children}
         <FirebaseAnalytics />
