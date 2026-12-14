@@ -1,5 +1,6 @@
 ﻿import Image from "next/image";
 import styles from "./home-page.module.css";
+import Link from "next/link";
 
 export function HomePage() {
   return (
@@ -32,6 +33,7 @@ export function HomePage() {
             Un<br />encuentro<br /><span>épico.</span>
           </h1>
           <p className={styles.subtitle}>Anime, K-pop y videojuegos</p>
+          <Link href="/batalla">Entrar a la batalla →</Link>
           <p className={styles.description}>Compite, demuestra tu talento y vive una experiencia diferente. Un festival para reunir tus pasiones y compartir la aventura.</p>
           <ul className={styles.activities} aria-label="Actividades del festival">
             <li>Concurso de K-pop</li><li>Torneo de videojuegos</li><li>Cosplay</li><li>Torneo de Beyblade</li><li>Karaoke</li><li>Trivia</li>
