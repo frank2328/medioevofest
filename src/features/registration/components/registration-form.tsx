@@ -111,6 +111,43 @@ export function RegistrationForm() {
           />
           {errors.email && <p id="email-error" className={styles.error}>{errors.email.message}</p>}
         </div>
+
+        <div className={styles.field}>
+          <label htmlFor="ticketType">Tipo de boleta</label>
+          <select
+            id="ticketType"
+            defaultValue=""
+            aria-invalid={Boolean(errors.ticketType)}
+            aria-describedby={errors.ticketType ? "ticket-type-error" : undefined}
+            {...register("ticketType", { required: "Selecciona el tipo de boleta." })}
+          >
+            <option value="" disabled>Selecciona una opción</option>
+            <option value="leon">León</option>
+            <option value="lobo">Lobo</option>
+            <option value="kraken">Kraken</option>
+            <option value="bosque">Bosque</option>
+          </select>
+          {errors.ticketType && <p id="ticket-type-error" className={styles.error}>{errors.ticketType.message}</p>}
+        </div>
+
+        <div className={styles.field}>
+          <label htmlFor="ticketNumber">Número de boleta</label>
+          <input
+            id="ticketNumber"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            step={1}
+            aria-invalid={Boolean(errors.ticketNumber)}
+            aria-describedby={errors.ticketNumber ? "ticket-number-error" : undefined}
+            {...register("ticketNumber", {
+              valueAsNumber: true,
+              required: "Escribe el número de boleta.",
+              validate: (value) => (Number.isSafeInteger(value) && value > 0) || "Usa un número entero mayor que cero.",
+            })}
+          />
+          {errors.ticketNumber && <p id="ticket-number-error" className={styles.error}>{errors.ticketNumber.message}</p>}
+        </div>
       </div>
 
       <button className={styles.submit} type="submit" disabled={isSubmitting}>
