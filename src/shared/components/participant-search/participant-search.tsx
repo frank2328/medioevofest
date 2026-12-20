@@ -14,14 +14,14 @@ export function ParticipantSearch({ value, onChange, resultCount }: ParticipantS
 
   return (
     <div className={styles.search} role="search" aria-label="Buscar participantes">
-      <label htmlFor={id}>Buscar por nombre</label>
+      <label htmlFor={id}>Buscar por nombre, tipo o número de boleta</label>
       <div className={styles.controls}>
         <input
           id={id}
           type="search"
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          placeholder="Nombre del participante"
+          placeholder="Ej.: Diana, león o lobo 151"
           autoComplete="off"
           aria-describedby={`${id}-results`}
         />
