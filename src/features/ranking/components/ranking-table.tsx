@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
@@ -6,176 +6,104 @@ import { getAssetPath } from "@/lib/get-asset-path";
 import { filterParticipants } from "@/lib/filter-participants";
 import { ParticipantSearch } from "@/shared/components/participant-search/participant-search";
 import type { RankingEntry } from "../data/ranking-entries";
-import { addPoints } from "../services/points-service";
 import { subscribeToRankingEntries } from "../services/ranking-service";
 import styles from "./ranking-table.module.css";
-
-const POINTS_PER_CLICK = 10;
-
-const podiumImages: Record<number, { src: string; alt: string }> = {
-  1: { src: getAssetPath("/images/first.png"), alt: "Primer lugar" },
-  2: { src: getAssetPath("/images/second.png"), alt: "Segundo lugar" },
-  3: { src: getAssetPath("/images/third.png"), alt: "Tercer lugar" },
-};
-
-type Feedback = {
-  type: "success" | "error";
-  message: string;
-};
 
 export function RankingTable() {
   const [rankingEntries, setRankingEntries] = useState<RankingEntry[]>([]);
   const [hasLoaded, setHasLoaded] = useState(false);
-  const [pendingUserId, setPendingUserId] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [error, setError] = useState(false);
   const [search, setSearch] = useState("");
-  const filteredEntries = filterParticipants(rankingEntries, search);
+  const warriors = rankingEntries.filter((entry) => entry.position > 3);
+  const filteredEntries = filterParticipants(warriors, search);
 
-  useEffect(() => {
-    return subscribeToRankingEntries(
-      (entries) => {
-        setRankingEntries(entries);
-        setHasLoaded(true);
-      },
-      (error) => {
-        console.error(
-          "No fue posible cargar el ranking desde Firebase.",
-          error,
-        );
-        setRankingEntries([]);
-        setHasLoaded(true);
-      },
-    );
-  }, []);
-
-  useEffect(() => {
-    setTimeout(() => {
-      setFeedback(null);
-    }, 5000)
-  }, [feedback]);
-
-  async function handleAddPoints(entry: RankingEntry, point: number) {
-    setPendingUserId(entry.userId);
-    setFeedback(null);
-
-    const isReduction = point < 0;
-    const pointAmount = Math.abs(point);
-
-    try {
-      const result = await addPoints({
-        userId: entry.userId,
-        participant: entry.participant,
-        guild: entry.guild,
-        points: point,
-        type: "MANUAL",
-        reason: "ADMIN_ADJUSTMENT",
-        description: `${isReduction ? "Reduccion" : "Asignacion"} manual de ${pointAmount} puntos desde la tabla de ranking a ${entry.participant}`,
-        createdBy: "ranking-table",
-      });
-
-      setFeedback({
-        type: "success",
-        message: result.added
-          ? `Se ${isReduction ? "redujeron" : "agregaron"} ${pointAmount} puntos a ${entry.participant}.`
-          : `La asignacion para ${entry.participant} ya estaba registrada.`,
-      });
-    } catch (error) {
-      console.error("No fue posible registrar los puntos en Firebase.", error);
-      setFeedback({
-        type: "error",
-        message:
-          error instanceof Error
-            ? error.message
-            : "No fue posible registrar los puntos en Firebase.",
-      });
-    } finally {
-      setPendingUserId(null);
-    }
-  }
-
-  if (!hasLoaded || rankingEntries.length === 0) {
-    return (
-      <div className="flex flex-row w-full justify-center items-center h-10">
-        <div>
-          <h1>No hay datos disponibles.</h1>
-          <button
-            className={styles.addPointsButton}
-            disabled={pendingUserId !== null}
-            onClick={() => handleAddPoints({
-              position: 4,
-              userId: "4",
-              participant: "Participante 4",
-              guild: "Gremio 4",
-              score: 100
-            }, POINTS_PER_CLICK)}
-            type="button"
-          >
-            {pendingUserId === '4'
-              ? "Registrando..."
-              : `Agregar ${POINTS_PER_CLICK}`}
-          </button>
-        </div>
-      </div>
-    );
-  }
+  useEffect(() => subscribeToRankingEntries(
+    (entries) => {
+      setRankingEntries(entries);
+      setHasLoaded(true);
+      setError(false);
+    },
+    (error) => {
+      console.error("No fue posible cargar el ranking desde Firebase.", error);
+      setError(true);
+      setHasLoaded(true);
+    },
+  ), []);
 
   return (
-    <section className={`${styles.section} w-full flex flex-col justify-center `} id="ranking">
-      <div className={`${styles.header} w-full flex flex-row justify-center items-center`}>
-        <h2>Tabla de posiciones</h2>
-      </div>
+    <section className={styles.section} id="ranking" aria-labelledby="ranking-title">
+      <div className={styles.frame}>
+        <header className={styles.header}>
+          <p>Medioevofest</p>
+          <h1 id="ranking-title">La conquista del norte</h1>
+          {/* <span>Clasificación general</span> */}
+        </header>
 
-      {feedback && (
-        <p
-          className={
-            feedback.type === "success" ? styles.success : styles.error
-          }
-          role={feedback.type === "error" ? "alert" : "status"}
-        >
-          {feedback.message}
-        </p>
-      )}
+        {!hasLoaded || error || rankingEntries.length === 0 ? (
+          <p className={styles.empty} role="status">
+            {!hasLoaded ? "Cargando clasificación…" : error ? "No fue posible cargar la clasificación. Inténtalo de nuevo más tarde." : "Aún no hay guerreros en la clasificación."}
+          </p>
+        ) : (
+          <div className={styles.content}>
+            <div className={styles.podiumArea}>
+              <div className={styles.podium} aria-label="Los tres primeros lugares">
+                {[2, 1, 3].map((position) => {
+                  const entry = rankingEntries.find((entry) => entry.position === position);
+                  return (
+                    <div key={position} className={`${styles.banner} ${styles[`place${position}`]}`}>
+                      <div className={styles.bannerInner}>
+                        {position === 1 ? (
+                          <>
+                            <span className={styles.crown} aria-hidden="true" />
+                            <span className={styles.placeLabel}>1.er lugar</span>
+                          </>
+                        ) : (
+                          <Image
+                            className={styles.tower}
+                            src={getAssetPath(`/images/${position === 2 ? "second" : "third"}.png`)}
+                            alt={position === 2 ? "Segundo lugar" : "Tercer lugar"}
+                            width={64}
+                            height={64}
+                          />
+                        )}
+                        <h2 className={styles.name}>{entry?.participant ?? "Por definir"}</h2>
+                        <strong className={styles.podiumScore}>{entry?.score ?? "—"}</strong>
+                        <span className={styles.points}>Puntos</span>
+                        {position < 3 && <span className={styles.finalist}>Zona finalista</span>}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              {/* <p className={styles.caption}>Los dos primeros avanzan a la final</p> */}
+            </div>
 
-      <ParticipantSearch value={search} onChange={setSearch} resultCount={filteredEntries.length} />
+            <div className={styles.warriors}>
+              <h2>Guerreros del reino</h2>
+              <ParticipantSearch value={search} onChange={setSearch} resultCount={filteredEntries.length} />
+              <div className={styles.tableWrap} tabIndex={0} role="region" aria-label="Clasificación desde el cuarto puesto">
+                <table className={styles.table}>
+                  <thead><tr><th scope="col">Puesto</th><th scope="col">Guerrero</th><th scope="col">Puntos</th></tr></thead>
+                  <tbody>
+                    {filteredEntries.length === 0 && <tr><td colSpan={3}>{search ? "No se encontraron participantes con esa búsqueda." : "Aún no hay más guerreros en la clasificación."}</td></tr>}
+                    {filteredEntries.map((entry) => (
+                      <tr key={entry.userId}>
+                        <td className={styles.position}>{entry.position}</td>
+                        <td className={styles.warriorName}>{entry.participant}</td>
+                        <td className={styles.score}>{entry.score}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
 
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th scope="col">Puesto</th>
-              <th scope="col">Participante</th>
-              {/* <th scope="col">Categoria</th> */}
-              <th scope="col">Puntos</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredEntries.length === 0 && (
-              <tr><td colSpan={3}>No se encontraron participantes con ese nombre.</td></tr>
-            )}
-            {filteredEntries.map((entry) => (
-              <tr key={entry.userId}>
-                <td>
-                  {podiumImages[entry.position] ? (
-                    <Image
-                      alt={podiumImages[entry.position].alt}
-                      className={styles.podiumImage}
-                      height={48}
-                      src={podiumImages[entry.position].src}
-                      width={48}
-                    />
-                  ) : (
-                    <span className={`${styles.position} text-[24px]`}>
-                      {entry.position}
-                    </span>
-                  )}
-                </td>
-                <td>{entry.participant}</td>
-                {/* <td>{entry.guild}</td> */}
-                <td className={styles.score}>{entry.score}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <footer className={styles.footer}>
+          <p><span className={styles.statusDot} aria-hidden="true" />En competición · {hasLoaded && !error ? `${rankingEntries.length} ${rankingEntries.length === 1 ? "guerrero" : "guerreros"}` : "—"}</p>
+          <p>El trono aún no tiene dueño</p>
+        </footer>
       </div>
     </section>
   );

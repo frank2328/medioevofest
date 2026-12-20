@@ -195,6 +195,93 @@ export async function addPoints(input: AddPointsInput): Promise<AddPointsResult>
   };
 }
 
+export async function addPointsToParticipants(userIds: string[], points: number) {
+  const ids = [...new Set(userIds)];
+  if (!ids.length || !Number.isSafeInteger(points) || points <= 0) {
+    throw new Error("Selecciona participantes e indica una cantidad entera de puntos mayor que cero.");
+  }
+
+  const createdAt = new Date().toISOString();
+  const transactions = ids.map((userId) => {
+    const id = push(ref(realtimeDatabase, POINT_TRANSACTIONS_PATH)).key;
+    if (!id) throw new Error("No fue posible generar los identificadores de Firebase.");
+    return { id, userId, points, type: "MANUAL" as const, reason: "ADMIN_ADJUSTMENT" as const, createdAt, createdBy: "ranking-admin-table" };
+  });
+
+  const result = await runTransaction(ref(realtimeDatabase), (currentValue) => {
+    // The SDK may first invoke this callback with an empty local cache.
+    if (currentValue === null) return currentValue;
+    const database = currentValue as DatabaseRoot;
+    const rankingEntries = { ...database.rankingEntries };
+    const pointTransactions = { ...database.pointTransactions };
+
+    for (const transaction of transactions) {
+      const matches = Object.entries(rankingEntries).filter(([, entry]) => entry.userId === transaction.userId);
+      if (matches.length !== 1) throw new Error("Un participante ya no está disponible o tiene registros duplicados. Actualiza la búsqueda.");
+      const [key, entry] = matches[0];
+      if (typeof entry.score !== "number" || !Number.isSafeInteger(entry.score + points)) {
+        throw new Error("El puntaje resultante de un participante no es válido.");
+      }
+      rankingEntries[key] = { ...entry, score: entry.score + points };
+      pointTransactions[transaction.id] = {
+        ...transaction,
+        description: `Asignación manual de ${points} puntos desde los resultados de búsqueda a ${entry.participant}`,
+      };
+    }
+
+    return { ...database, rankingEntries, pointTransactions };
+  });
+
+  if (!result.committed || !result.snapshot.exists()) {
+    throw new Error("No fue posible registrar los puntos. Ningún participante fue modificado.");
+  }
+  return ids.length;
+}
+
+export async function resetAllRankingPoints() {
+  const createdAt = new Date().toISOString();
+  const transactionIds = new Map<string, string>();
+  let resetCount = 0;
+
+  const result = await runTransaction(ref(realtimeDatabase), (currentValue) => {
+    resetCount = 0;
+    if (currentValue === null) return currentValue;
+    const database = currentValue as DatabaseRoot;
+    const rankingEntries = { ...database.rankingEntries };
+    const pointTransactions = { ...database.pointTransactions };
+
+    for (const [key, entry] of Object.entries(rankingEntries)) {
+      if (typeof entry.score !== "number" || !Number.isFinite(entry.score) || typeof entry.userId !== "string" || !entry.userId.trim()) {
+        throw new Error("Un participante tiene datos inválidos. No se reiniciaron los puntos.");
+      }
+      if (entry.score === 0) continue;
+      let id = transactionIds.get(key);
+      if (!id) {
+        id = push(ref(realtimeDatabase, POINT_TRANSACTIONS_PATH)).key ?? undefined;
+        if (!id) throw new Error("No fue posible generar los identificadores de Firebase.");
+        transactionIds.set(key, id);
+      }
+      rankingEntries[key] = { ...entry, score: 0 };
+      pointTransactions[id] = {
+        id,
+        userId: entry.userId,
+        points: -entry.score,
+        type: "MANUAL",
+        reason: "ADMIN_ADJUSTMENT",
+        description: `Reinicio global de puntos a cero para ${entry.participant ?? entry.userId}`,
+        createdBy: "ranking-admin-table",
+        createdAt,
+      };
+      resetCount++;
+    }
+
+    return { ...database, rankingEntries, pointTransactions };
+  });
+
+  if (!result.committed) throw new Error("No fue posible reiniciar los puntos.");
+  return resetCount;
+}
+
 export async function getUserTransactionPoints(userId: string) {
   if (!userId.trim()) {
     throw new Error("El usuario es obligatorio para consultar sus puntos.");

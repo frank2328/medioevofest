@@ -31,9 +31,59 @@
     var(--house-border-gradient) border-box;
 }
 
+.manualPoints {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 24px;
+  padding: 18px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.manualPointsControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.resetPoints {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.resetPoints p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.manualPoints input {
+  width: 140px;
+  padding: 10px 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  background: var(--color-bg);
+  color: inherit;
+  font: inherit;
+}
+
+.manualPoints input:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.manualPoints p {
+  margin: 0;
+  color: var(--muted);
+}
+
 .table {
   width: 100%;
-  min-width: 680px;
+  min-width: 920px;
   border-collapse: collapse;
 }
 
